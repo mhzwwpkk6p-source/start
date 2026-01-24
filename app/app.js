@@ -135,26 +135,46 @@ const renderCalendar = () => {
 };
 
 const renderSidebar = () => {
-  if (!state.selected) {
+  const hasSelection = Boolean(state.selected);
+
+  if (!hasSelection) {
     selectedDate.textContent = "Выберите дату";
-    eventList.innerHTML = "";
     updateStatusButtons(null);
-    return;
+  } else {
+    const status = getStatusForDate(state.selected);
+    selectedDate.textContent = state.selected.toLocaleDateString("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    updateStatusButtons(status);
   }
 
-  const dateKey = formatDateKey(state.selected);
-  const status = getStatusForDate(state.selected);
-  const dayData = getDayData(dateKey);
-
-  selectedDate.textContent = state.selected.toLocaleDateString("ru-RU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
-  updateStatusButtons(status);
   eventList.innerHTML = "";
+
+  const dateKey = hasSelection ? formatDateKey(state.selected) : null;
+  const dayData = hasSelection ? getDayData(dateKey) : { events: [] };
+
+  const dropdown = document.createElement("details");
+  dropdown.className = "event-dropdown";
+  dropdown.open = false;
+
+  const summary = document.createElement("summary");
+  summary.className = "event-dropdown__summary";
+  dropdown.appendChild(summary);
+
+  const list = document.createElement("div");
+  list.className = "event-dropdown__list";
+
+  const updateSummary = () => {
+    const count = dayData.events.length;
+    summary.textContent = hasSelection
+      ? count
+        ? `Выбрано событий: ${count}`
+        : "Выбрать события"
+      : "Выберите дату для событий";
+  };
 
   state.eventTypes.forEach((eventType) => {
     const item = document.createElement("label");
@@ -162,8 +182,10 @@ const renderSidebar = () => {
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
+    checkbox.disabled = !hasSelection;
     checkbox.checked = dayData.events.includes(eventType.id);
     checkbox.addEventListener("change", () => {
+      if (!hasSelection) return;
       if (checkbox.checked) {
         dayData.events.push(eventType.id);
       } else {
@@ -171,6 +193,7 @@ const renderSidebar = () => {
       }
       saveState();
       renderCalendar();
+      updateSummary();
     });
 
     const color = document.createElement("span");
@@ -179,8 +202,12 @@ const renderSidebar = () => {
     color.textContent = eventType.name;
 
     item.append(checkbox, color);
-    eventList.appendChild(item);
+    list.appendChild(item);
   });
+
+  dropdown.appendChild(list);
+  eventList.appendChild(dropdown);
+  updateSummary();
 };
 
 const renderEventTypes = () => {
@@ -192,7 +219,18 @@ const renderEventTypes = () => {
     dot.style.background = eventType.color;
     const name = document.createElement("strong");
     name.textContent = eventType.name;
-    badge.append(dot, name);
+    const colorInput = document.createElement("input");
+    colorInput.type = "color";
+    colorInput.value = eventType.color;
+    colorInput.setAttribute("aria-label", `Цвет события ${eventType.name}`);
+    colorInput.addEventListener("input", () => {
+      eventType.color = colorInput.value;
+      dot.style.background = eventType.color;
+      saveState();
+      renderCalendar();
+      renderSidebar();
+    });
+    badge.append(dot, name, colorInput);
     eventTypesContainer.appendChild(badge);
   });
 };
