@@ -192,7 +192,18 @@ const renderEventTypes = () => {
     dot.style.background = eventType.color;
     const name = document.createElement("strong");
     name.textContent = eventType.name;
-    badge.append(dot, name);
+    const colorInput = document.createElement("input");
+    colorInput.type = "color";
+    colorInput.value = eventType.color;
+    colorInput.setAttribute("aria-label", `Цвет события ${eventType.name}`);
+    colorInput.addEventListener("input", () => {
+      eventType.color = colorInput.value;
+      dot.style.background = eventType.color;
+      saveState();
+      renderCalendar();
+      renderSidebar();
+    });
+    badge.append(dot, name, colorInput);
     eventTypesContainer.appendChild(badge);
   });
 };
