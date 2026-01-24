@@ -156,6 +156,22 @@ const renderSidebar = () => {
   updateStatusButtons(status);
   eventList.innerHTML = "";
 
+  const dropdown = document.createElement("details");
+  dropdown.className = "event-dropdown";
+  dropdown.open = false;
+
+  const summary = document.createElement("summary");
+  summary.className = "event-dropdown__summary";
+  dropdown.appendChild(summary);
+
+  const list = document.createElement("div");
+  list.className = "event-dropdown__list";
+
+  const updateSummary = () => {
+    const count = dayData.events.length;
+    summary.textContent = count ? `Выбрано событий: ${count}` : "Выбрать события";
+  };
+
   state.eventTypes.forEach((eventType) => {
     const item = document.createElement("label");
     item.className = "event-item";
@@ -171,6 +187,7 @@ const renderSidebar = () => {
       }
       saveState();
       renderCalendar();
+      updateSummary();
     });
 
     const color = document.createElement("span");
@@ -179,8 +196,12 @@ const renderSidebar = () => {
     color.textContent = eventType.name;
 
     item.append(checkbox, color);
-    eventList.appendChild(item);
+    list.appendChild(item);
   });
+
+  dropdown.appendChild(list);
+  eventList.appendChild(dropdown);
+  updateSummary();
 };
 
 const renderEventTypes = () => {
