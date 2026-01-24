@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Производственный календарь</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app__header">
+        <div>
+          <p class="eyebrow">Сервис компании</p>
+          <h1>Производственный календарь</h1>
+          <p class="subtitle">
+            По умолчанию суббота и воскресенье — выходные. Администратор может менять статус дней
+            и добавлять события.
+          </p>
+        </div>
+        <div class="header__actions">
+          <button class="ghost" id="todayBtn">Сегодня</button>
+          <div class="month-switch">
+            <button id="prevMonth" aria-label="Предыдущий месяц">‹</button>
+            <div id="monthLabel"></div>
+            <button id="nextMonth" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="calendar">
+          <div class="calendar__weekdays">
+            <span>Пн</span>
+            <span>Вт</span>
+            <span>Ср</span>
+            <span>Чт</span>
+            <span>Пт</span>
+            <span>Сб</span>
+            <span>Вс</span>
+          </div>
+          <div class="calendar__grid" id="calendarGrid"></div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel__card">
+            <h2>День</h2>
+            <p class="panel__date" id="selectedDate">Выберите дату</p>
+            <div class="status">
+              <button class="status__button" data-status="working">Рабочий</button>
+              <button class="status__button" data-status="holiday">Выходной</button>
+            </div>
+            <div class="panel__section">
+              <h3>События</h3>
+              <div id="eventList" class="event-list"></div>
+            </div>
+          </div>
+
+          <div class="panel__card">
+            <h2>Управление событиями</h2>
+            <form id="eventForm" class="event-form">
+              <label>
+                Название
+                <input type="text" name="title" placeholder="Корпоратив" required />
+              </label>
+              <label>
+                Цвет
+                <input type="color" name="color" value="#6c7bff" />
+              </label>
+              <button type="submit">Добавить событие</button>
+            </form>
+            <div class="panel__section">
+              <h3>Типы событий</h3>
+              <div id="eventTypes" class="event-types"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
